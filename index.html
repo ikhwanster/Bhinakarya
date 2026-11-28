@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Bhinakarya Digital Printing</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Sans:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3EEE4}
+:root{--paper:#F3EEE4;--paper2:#E9E2D3;--cream:#FFFDF8;--ink:#15120F;--mag:#C70F5A;--magb:#FF2E7E;--cyb:#1BC0E8;--ye:#FFC81F;--mut:#5A5249}
+.bk{font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow-x:clip;line-height:1.5;font-size:17px}
+.bk *{box-sizing:border-box}
+.bk a{color:inherit;text-decoration:none}
+.bk h1,.bk h2,.bk h3,.bk p{margin:0}
+.bk h1,.bk h2,.bk h3{font-family:'Bricolage Grotesque','DM Sans',sans-serif;letter-spacing:-0.035em}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.lbl{display:flex;align-items:center;gap:10px}
+.lbl::before{content:"";width:10px;height:10px;background:var(--mag);border-radius:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1360px;margin:0 auto;position:relative}
+.sec{padding:120px 32px}
+.h2{font-size:clamp(36px,5.4vw,80px);font-weight:800;line-height:.98}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;border-radius:999px;font-weight:700;font-size:16px;border:2px solid var(--ink);cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.btn.p{background:var(--ink);color:var(--paper)}
+.btn.m{background:var(--mag);color:#fff}
+.btn.s{background:transparent;color:var(--ink)}
+.btn.s2{background:transparent;color:var(--paper);border-color:var(--paper)}
+.btn.s2:hover{box-shadow:4px 4px 0 var(--paper)}
+.btn.w{background:#fff;color:var(--ink);border-color:#fff}
+.btn.w:hover{box-shadow:4px 4px 0 var(--ink)}
+
+/* nav */
+.nav{position:absolute;top:0;left:0;right:0;z-index:20;max-width:1360px;margin:0 auto;padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;letter-spacing:-.03em}
+.nav-links{display:flex;gap:32px;font-weight:500}
+.nl{position:relative;padding:8px 0}
+.nl::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--mag);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.nl:hover::after{transform:scaleX(1)}
+
+/* hero */
+.hero{position:relative;padding:150px 32px 90px;min-height:780px;overflow:hidden;view-timeline:--hero block}
+.hero-in{max-width:1360px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:40px;position:relative}
+.hero-copy{flex:1 1 520px;min-width:0;position:relative;z-index:3}
+.hero-vis{flex:1 1 420px;min-width:0;height:600px;position:relative}
+.h1{font-size:clamp(44px,7.2vw,106px);font-weight:800;line-height:.98;margin:18px 0 28px}
+.ln{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
+.wd{display:inline-block;white-space:nowrap;margin-right:.22em}
+.ch{display:inline-block;transform:translateY(112%);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+.cyc-ln{color:var(--mag)}
+.cyc{display:block;height:1.1em;overflow:hidden;opacity:0;animation:fadeup .6s .5s forwards}
+.cyc-t{display:block;animation:cyc 15s ease-in-out infinite}
+.cyc-t span{display:block;height:1.1em;line-height:1.1;white-space:nowrap}
+.lead{max-width:520px;color:#3B352F}
+.fu{opacity:0;animation:fadeup .8s ease forwards;animation-delay:var(--dl,1s)}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+
+.px{position:absolute;rotate:var(--r0,0deg);will-change:transform}
+.px svg{display:block;width:100%;height:auto;overflow:visible}
+.fl{animation:bob 7s ease-in-out infinite;filter:drop-shadow(0 22px 22px rgba(21,18,15,.22))}
+.halftone{background-image:radial-gradient(var(--ink) 1.3px,transparent 1.7px);background-size:14px 14px;-webkit-mask-image:radial-gradient(circle at 60% 45%,#000 20%,transparent 70%);mask-image:radial-gradient(circle at 60% 45%,#000 20%,transparent 70%);opacity:.5}
+.reg{position:absolute;right:2%;bottom:6%;width:84px;color:var(--ink);animation:spin 40s linear infinite}
+
+/* marquee */
+.mq{background:var(--ink);color:var(--paper);overflow:hidden;padding:26px 0;transform:rotate(-2deg) scale(1.05);margin:20px 0 40px;display:flex;flex-direction:column;gap:12px}
+.mq-row{display:flex;width:max-content;animation:marq 45s linear infinite}
+.mq-row.r{animation-name:marqr;animation-duration:55s}
+.mq:hover .mq-row{animation-play-state:paused}
+.mq-i{display:flex;align-items:center;gap:.7em;padding-right:.7em;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(40px,7vw,96px);letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap;line-height:1.05}
+.mq-i::after{content:"";width:.26em;height:.26em;border-radius:50%;background:var(--magb);flex:none}
+.mq-i:nth-child(4n+2)::after{background:var(--cyb)}
+.mq-i:nth-child(4n+3)::after{background:var(--ye)}
+.mq-i:nth-child(4n)::after{background:var(--paper)}
+.mq-row.o .mq-i{color:transparent;-webkit-text-stroke:1.5px var(--paper)}
+
+/* products */
+.sec-head{display:flex;flex-direction:column;gap:20px;max-width:980px;margin-bottom:64px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.rv{display:flex;min-width:0}
+.rv.w2{grid-column:span 2}
+.rv.w4{grid-column:span 4}
+.card{position:relative;flex:1;display:flex;flex-direction:column;gap:14px;min-height:320px;padding:26px;border-radius:24px;background:var(--paper2);border:2px solid transparent;overflow:hidden;transition:transform .3s,box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-6px);border-color:var(--ink);box-shadow:8px 8px 0 var(--ac)}
+.card .no{display:flex;justify-content:space-between;align-items:center}
+.disc{width:72px;height:72px;border-radius:50%;background:var(--ac);display:grid;place-items:center;transition:transform .4s}
+.card:hover .disc{transform:rotate(-12deg) scale(1.08)}
+.ic{width:38px;height:38px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:34px;font-weight:800;line-height:1;margin-top:auto}
+.card p{color:#3B352F;max-width:42ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 11px;border:1.5px solid rgba(21,18,15,.4);border-radius:999px}
+.more{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin-top:4px;min-height:44px}
+.more::after{content:"";position:absolute;inset:0}
+.ar{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+.card:hover .ar{transform:translateX(6px)}
+.card.dk{background:var(--ink);color:var(--paper)}
+.card.dk p{color:rgba(243,238,228,.8)}
+.card.dk .no span{color:rgba(243,238,228,.7)}
+.card.dk .chip{border-color:rgba(243,238,228,.5)}
+.card.dk:hover{border-color:var(--paper)}
+.card.dk h3{font-size:clamp(40px,4.4vw,64px)}
+.card.dk .iso{position:absolute;right:-2%;bottom:-6%;width:52%;max-width:380px;pointer-events:none}
+.card.dk .body{position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;height:100%;max-width:55%}
+.card.mg{background:var(--mag);color:#fff;min-height:260px;flex-direction:row;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px}
+.card.mg p{color:#fff}
+.card.mg .no span{color:rgba(255,255,255,.85)}
+.card.mg h3{margin-top:0;font-size:clamp(36px,5vw,72px)}
+.card.mg:hover{border-color:var(--ink)}
+
+/* statement */
+.stm-sec{background:var(--ye)}
+.stm{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:clamp(30px,5.2vw,74px);letter-spacing:-.035em;line-height:1.06;max-width:1180px}
+.stm .w{display:inline-block;margin-right:.24em}
+
+/* process */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.step{position:relative;border-top:3px solid var(--ink);padding-top:22px;display:flex;flex-direction:column;gap:12px}
+.step::before{content:"";position:absolute;top:-3px;left:0;height:3px;width:100%;background:var(--mag);transform:scaleX(0);transform-origin:left;transition:transform .5s}
+.step:hover::before{transform:scaleX(1)}
+.big{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(88px,9vw,132px);line-height:.85;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px var(--ink);transition:color .4s}
+.step:hover .big{color:var(--cyb)}
+.step h3{font-size:28px;font-weight:800;line-height:1.05}
+.step p{color:#3B352F}
+
+/* showcase */
+.show{background:var(--ink);color:var(--paper);position:relative;overflow:hidden;padding:130px 32px 150px}
+.show-in{max-width:1360px;margin:0 auto;position:relative;min-height:640px}
+.sweep-w{position:absolute;left:0;right:0;top:46%;display:flex;overflow:visible}
+.sweep{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(130px,27vw,420px);line-height:.8;letter-spacing:-.05em;white-space:nowrap;color:transparent;-webkit-text-stroke:2px rgba(243,238,228,.32)}
+.show-t{position:relative;z-index:4;text-align:center;display:flex;flex-direction:column;align-items:center;gap:26px;max-width:820px;margin:0 auto}
+.show-t .mono{color:rgba(243,238,228,.75)}
+.show-t .h2{font-size:clamp(40px,6.4vw,96px)}
+.show-t p{color:rgba(243,238,228,.85);max-width:560px}
+.dot{position:absolute;border-radius:50%}
+
+/* contact */
+.contact{display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start}
+.c-left{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:28px}
+.c-list{display:flex;flex-direction:column;gap:18px;margin-top:8px}
+.c-list div{display:flex;flex-direction:column;gap:2px;padding-bottom:16px;border-bottom:1.5px solid rgba(21,18,15,.2)}
+.frm{flex:1 1 460px;min-width:0;background:var(--cream);border:2px solid var(--ink);border-radius:28px;padding:34px;box-shadow:10px 10px 0 var(--ink);display:flex;flex-direction:column;gap:18px}
+.fld{display:flex;flex-direction:column;gap:8px}
+.fld label{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.fld input,.fld select,.fld textarea{font-family:inherit;font-size:16px;min-height:48px;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+.fld textarea{min-height:120px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:3px solid var(--magb);outline-offset:2px}
+.two{display:flex;flex-wrap:wrap;gap:18px}
+.two .fld{flex:1 1 200px;min-width:0}
+
+/* footer */
+.foot{background:var(--ink);color:var(--paper);padding:90px 32px 36px;overflow:hidden}
+.foot-big{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(64px,17vw,270px);letter-spacing:-.06em;line-height:.8;margin:60px 0 40px;white-space:nowrap}
+.foot-row{display:flex;flex-wrap:wrap;gap:24px 48px;justify-content:space-between;align-items:center;border-top:1.5px solid rgba(243,238,228,.25);padding-top:28px;color:rgba(243,238,228,.8);font-size:15px}
+.foot-row nav{display:flex;flex-wrap:wrap;gap:24px}
+.foot-row a:hover{color:var(--ye)}
+
+@keyframes rise{to{transform:none}}
+@keyframes fadeup{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes marq{to{transform:translateX(-50%)}}
+@keyframes marqr{from{transform:translateX(-50%)}to{transform:none}}
+@keyframes cyc{0%,11.5%{transform:translateY(0)}14.29%,25.79%{transform:translateY(-1.1em)}28.57%,40.07%{transform:translateY(-2.2em)}42.86%,54.36%{transform:translateY(-3.3em)}57.14%,68.64%{transform:translateY(-4.4em)}71.43%,82.93%{transform:translateY(-5.5em)}85.71%,97.21%{transform:translateY(-6.6em)}100%{transform:translateY(-7.7em)}}
+@keyframes pxm{from{transform:translate3d(0,calc(var(--py,40px)*-1),0)}to{transform:translate3d(0,var(--py,40px),0)}}
+@keyframes pxh{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--py,60px),0)}}
+@keyframes wordin{from{opacity:.14}to{opacity:1}}
+@keyframes sweepx{from{transform:translateX(18%)}to{transform:translateX(-46%)}}
+@keyframes revealup{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}}
+@keyframes spinscroll{to{transform:rotate(300deg)}}
+
+@supports (animation-timeline: view()){
+.px{animation:pxm linear both;animation-timeline:view();animation-range:cover}
+.hero .px{animation-name:pxh;animation-timeline:--hero;animation-range:exit}
+.reg{animation:spinscroll linear both;animation-timeline:--hero;animation-range:exit}
+.rv{animation:revealup linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+.stm .w{animation:wordin linear both;animation-timeline:view();animation-range:entry 85% cover 42%}
+.sweep{animation:sweepx linear both;animation-timeline:view();animation-range:cover}
+.step{animation:revealup linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+}
+
+@media(max-width:1100px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rv.w4{grid-column:span 2}
+.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:48px}
+.card.dk .body{max-width:60%}
+}
+@media(max-width:820px){
+.nav-links{display:none}
+}
+@media(max-width:640px){
+.sec{padding:80px 20px}
+.nav{padding:16px 0}
+.hero{padding:96px 20px 56px}
+.hero-vis{height:470px}
+.show{padding:90px 20px 120px}
+.foot{padding:64px 20px 28px}
+.grid{grid-template-columns:minmax(0,1fr)}
+.rv.w2,.rv.w4{grid-column:auto}
+.steps{grid-template-columns:minmax(0,1fr)}
+.card.dk .body{max-width:100%}
+.card.dk .iso{opacity:.35;width:70%}
+.frm{padding:24px;box-shadow:6px 6px 0 var(--ink)}
+.show-in{min-height:560px}
+}
+@media(prefers-reduced-motion:reduce){
+.bk *,.bk *::before,.bk *::after{animation:none!important;transition:none!important}
+.ch{transform:none}
+.fu,.cyc{opacity:1}
+}
+</style>
+</helmet>
+
+<div class="bk" style="--mag: {{accent}}">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="sym-poster" viewBox="0 0 200 280">
+<rect width="200" height="280" rx="8" fill="#FFFDF8"></rect>
+<rect x="14" y="14" width="172" height="156" rx="4" fill="#15120F"></rect>
+<circle cx="72" cy="96" r="46" fill="#FF2E7E"></circle>
+<circle cx="128" cy="96" r="46" fill="#1BC0E8" fill-opacity=".85"></circle>
+<circle cx="100" cy="64" r="40" fill="#FFC81F" fill-opacity=".9"></circle>
+<rect x="14" y="188" width="132" height="16" rx="2" fill="#15120F"></rect>
+<rect x="14" y="214" width="172" height="5" rx="2.5" fill="#15120F" fill-opacity=".45"></rect>
+<rect x="14" y="226" width="150" height="5" rx="2.5" fill="#15120F" fill-opacity=".45"></rect>
+<rect x="14" y="238" width="104" height="5" rx="2.5" fill="#15120F" fill-opacity=".45"></rect>
+<circle cx="170" cy="252" r="9" fill="#FF2E7E"></circle>
+</symbol>
+<symbol id="sym-kaos" viewBox="0 0 240 240">
+<path d="M80 20 40 40 10 88l40 18 12-16v128q0 8 8 8h96q8 0 8-8V90l12 16 40-18-30-48-40-20q-8 28-40 28T80 20Z" fill="#FF2E7E"></path>
+<path d="M90 24q6 28 30 28t30-28" fill="none" stroke="#15120F" stroke-opacity=".25" stroke-width="3"></path>
+<rect x="86" y="96" width="68" height="68" rx="6" fill="#FFFDF8"></rect>
+<circle cx="108" cy="120" r="14" fill="#1BC0E8"></circle>
+<circle cx="130" cy="120" r="14" fill="#FFC81F" fill-opacity=".9"></circle>
+<rect x="96" y="146" width="48" height="6" rx="3" fill="#15120F"></rect>
+</symbol>
+<symbol id="sym-iso" viewBox="0 0 220 200">
+<ellipse cx="110" cy="184" rx="88" ry="10" fill="#15120F" fill-opacity=".14"></ellipse>
+<path d="M110 78 200 118 110 158 20 118Z" fill="#FFFDF8"></path>
+<path d="M20 118 110 158V176L20 136Z" fill="#D9D0BD"></path>
+<path d="M110 158 200 118V136L110 176Z" fill="#BDB29B"></path>
+<path d="M50 118 110 145V119L50 92Z" fill="#E2166B"></path>
+<path d="M110 145 170 118V92L110 119Z" fill="#A60D4E"></path>
+<path d="M110 65 170 92 110 119 50 92Z" fill="#FF2E7E"></path>
+<path d="M110 78 150 96 110 114 70 96Z" fill="#0B8FB0"></path>
+<path d="M110 65V38" stroke="#15120F" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M110 38 130 46 110 54Z" fill="#FFC81F"></path>
+</symbol>
+</defs>
+</svg>
+
+<!-- HERO -->
+<section class="hero" id="beranda">
+<header class="nav">
+<a class="logo" href="#beranda" aria-label="Bhinakarya, ke beranda">
+<svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#FF2E7E"></circle><circle cx="23" cy="11" r="9" fill="#1BC0E8" fill-opacity=".9"></circle><circle cx="17" cy="22" r="9" fill="#FFC81F" fill-opacity=".9"></circle></svg>
+Bhinakarya
+</a>
+<nav class="nav-links" aria-label="Navigasi utama">
+<a class="nl" href="#produk">Produk</a>
+<a class="nl" href="#proses">Proses</a>
+<a class="nl" href="#kontak">Kontak</a>
+</nav>
+<a class="btn p" href="#kontak">Minta Penawaran</a>
+</header>
+
+<div class="hero-in">
+<div class="hero-copy">
+<p class="mono lbl fu" style="--dl:.1s">Bhinakarya — Digital Printing</p>
+<h1 class="h1">
+<span class="sr">Cetak miniatur 3D, banner, brosur, buku, poster, kaos, dan merchandise jadi karya.</span>
+<span class="ln" aria-hidden="true"><sc-for list="{{l1}}" as="w" hint-placeholder-count="1"><span class="wd"><sc-for list="{{w.letters}}" as="c" hint-placeholder-count="5"><span class="ch" style="animation-delay: {{c.d}}">{{c.ch}}</span></sc-for></span></sc-for></span>
+<span class="ln cyc-ln" aria-hidden="true"><span class="cyc"><span class="cyc-t"><span>miniatur 3D</span><span>banner</span><span>brosur</span><span>buku</span><span>poster</span><span>kaos</span><span>merchandise</span><span>miniatur 3D</span></span></span></span>
+<span class="ln" aria-hidden="true"><sc-for list="{{l3}}" as="w" hint-placeholder-count="2"><span class="wd"><sc-for list="{{w.letters}}" as="c" hint-placeholder-count="5"><span class="ch" style="animation-delay: {{c.d}}">{{c.ch}}</span></sc-for></span></sc-for></span>
+</h1>
+<p class="lead fu" style="--dl:1.1s">Percetakan digital untuk ide yang ingin berwujud. Dari miniatur 3D sampai kaos custom, kirim filenya dan kami cetak dengan detail yang terjaga.</p>
+<div class="cta fu" style="--dl:1.25s">
+<a class="btn m" href="#produk">Lihat Produk</a>
+<a class="btn s" href="#kontak">Minta Penawaran</a>
+</div>
+</div>
+
+<div class="hero-vis" aria-hidden="true">
+<div class="px halftone" style="left:6%;top:4%;width:92%;height:78%;--py:30px"></div>
+<div class="px" style="left:16%;top:8%;width:64%;--py:56px">
+<svg viewBox="0 0 300 300"><circle cx="110" cy="120" r="92" fill="#FF2E7E"></circle><circle cx="190" cy="120" r="92" fill="#1BC0E8" fill-opacity=".85"></circle><circle cx="150" cy="190" r="92" fill="#FFC81F" fill-opacity=".85"></circle></svg>
+</div>
+<div class="px" style="left:0;top:30%;width:34%;z-index:3;--py:110px;--r0:-8deg">
+<svg class="fl" viewBox="0 0 200 280"><use href="#sym-poster"></use></svg>
+</div>
+<div class="px" style="right:0;top:14%;width:44%;z-index:2;--py:150px;--r0:7deg">
+<svg class="fl" style="animation-delay:-3s" viewBox="0 0 240 240"><use href="#sym-kaos"></use></svg>
+</div>
+<div class="px" style="left:28%;bottom:0;width:46%;z-index:4;--py:70px">
+<svg class="fl" style="animation-delay:-5s" viewBox="0 0 220 200"><use href="#sym-iso"></use></svg>
+</div>
+<svg class="reg" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2"><circle cx="40" cy="40" r="22"></circle><circle cx="40" cy="40" r="6"></circle><path d="M40 4V30M40 50V76M4 40H30M50 40H76"></path></svg>
+</div>
+</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="mq" aria-hidden="true">
+<div class="mq-row"><sc-for list="{{mq}}" as="m" hint-placeholder-count="8"><span class="mq-i">{{m.t}}</span></sc-for></div>
+<div class="mq-row o r"><sc-for list="{{mq}}" as="m" hint-placeholder-count="8"><span class="mq-i">{{m.t}}</span></sc-for></div>
+</div>
+
+<!-- PRODUK -->
+<section class="sec" id="produk">
+<div class="wrap">
+<div class="sec-head">
+<p class="mono lbl">01 — Produk</p>
+<h2 class="h2">Delapan cara menaruh karya Anda di dunia nyata.</h2>
+</div>
+
+<div class="grid">
+
+<div class="rv w2">
+<article class="card dk" style="--ac:#FF2E7E">
+<div class="body">
+<div class="no"><span class="mono">01</span></div>
+<div class="disc"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 42 15v18L24 42 6 33V15zM6 15l18 9 18-9M24 24v18"></path></svg></div>
+<h3>Miniatur 3D</h3>
+<p>Maket bangunan, stadion, produk, hingga karakter. Dicetak 3D atau dipotong laser, lalu dirakit dan difinishing rapi.</p>
+<div class="chips"><span class="chip">Cetak 3D</span><span class="chip">Laser cut</span><span class="chip">Maket</span></div>
+<a class="more" href="#kontak">Pesan miniatur <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></a>
+</div>
+<svg class="iso" viewBox="0 0 220 200" aria-hidden="true"><use href="#sym-iso"></use></svg>
+</article>
+</div>
+
+<div class="rv">
+<article class="card" style="--ac:#1BC0E8">
+<div class="no"><span class="mono">02</span></div>
+<div class="disc"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="6" width="24" height="30" rx="2"></rect><path d="M8 41h32M18 36v5M30 36v5M18 14h12M18 20h8"></path></svg></div>
+<h3>Banner</h3>
+<p>Banner indoor dan outdoor, roll-up, hingga x-banner untuk acara, toko, dan kampanye.</p>
+<div class="chips"><span class="chip">Outdoor</span><span class="chip">Roll-up</span><span class="chip">X-banner</span></div>
+<a class="more" href="#kontak">Pesan banner <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></a>
+</article>
+</div>
+
+<div class="rv">
+<article class="card" style="--ac:#FFC81F">
+<div class="no"><span class="mono">03</span></div>
+<div class="disc"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12l12 3v25L6 37zM18 15l12-3v25l-12 3zM30 12l12 3v25l-12-3z"></path></svg></div>
+<h3>Brosur</h3>
+<p>Flyer, brosur lipat, dan katalog ringkas untuk mengenalkan bisnis Anda.</p>
+<div class="chips"><span class="chip">Flyer</span><span class="chip">Lipat</span><span class="chip">Katalog</span></div>
+<a class="more" href="#kontak">Pesan brosur <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></a>
+</article>
+</div>
+
+<div class="rv">
+<article class="card" style="--ac:#FFC81F">
+<div class="no"><span class="mono">04</span></div>
+<div class="disc"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8h26a4 4 0 0 1 4 4v28H12a4 4 0 0 1-4-4zM8 36a4 4 0 0 1 4-4h26M16 14h14M16 20h10"></path></svg></div>
+<h3>Buku</h3>
+<p>Buku, majalah, dan buku tahunan dengan jilid sesuai kebutuhan.</p>
+<div class="chips"><span class="chip">Softcover</span><span class="chip">Hardcover</span><span class="chip">Spiral</span></div>
+<a class="more" href="#kontak">Pesan buku <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></a>
+</article>
+</div>
+
+<div class="rv">
+<article class="card" style="--ac:#FF2E7E">
+<div class="no"><span class="mono">05</span></div>
+<div class="disc"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="2"></rect><circle cx="24" cy="21" r="7"></circle><path d="M16 34h16M19 38h10"></path></svg></div>
+<h3>Poster</h3>
+<p>Poster berbagai ukuran dengan pilihan kertas dan finishing, untuk dinding atau pameran.</p>
+<div class="chips"><span class="chip">Glossy</span><span class="chip">Matte</span><span class="chip">Besar</span></div>
+<a class="more" href="#kontak">Pesan poster <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></a>
+</article>
+</div>
+
+<div class="rv">
+<article class="card" style="--ac:#1BC0E8">
+<div class="no"><span class="mono">06</span></div>
+<div class="disc"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 6 6 12l4 9 6-3v22h16V18l6 3 4-9-11-6c-1 4-4 6-7 6s-6-2-7-6z"></path></svg></div>
+<h3>Kaos</h3>
+<p>Kaos custom sablon dan digital untuk komunitas, event, dan brand.</p>
+<div class="chips"><span class="chip">DTF</span><span class="chip">Sablon</span><span class="chip">Komunitas</span></div>
+<a class="more" href="#kontak">Pesan kaos <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></a>
+</article>
+</div>
+
+<div class="rv">
+<article class="card" style="--ac:#FFC81F">
+<div class="no"><span class="mono">07</span></div>
+<div class="disc"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 14h22v18a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8zM32 18h4a4 4 0 0 1 0 12h-4M17 6v4M25 6v4"></path></svg></div>
+<h3>Merchandise</h3>
+<p>Mug, tote bag, stiker, gantungan kunci, dan pernak-pernik bermerek.</p>
+<div class="chips"><span class="chip">Mug</span><span class="chip">Tote bag</span><span class="chip">Stiker</span></div>
+<a class="more" href="#kontak">Pesan merchandise <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></a>
+</article>
+</div>
+
+<div class="rv w4">
+<article class="card mg" style="--ac:#15120F">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:620px">
+<div class="no"><span class="mono">08</span></div>
+<h3>Custom</h3>
+<p>Punya ide di luar daftar ini? Ceritakan ke kami, lalu kita cari bahan, ukuran, dan cara cetak yang paling pas.</p>
+</div>
+<a class="btn w" href="#kontak" style="position:relative;z-index:2">Diskusikan ide Anda <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></a>
+</article>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- STATEMENT -->
+<section class="sec stm-sec">
+<div class="wrap">
+<p class="mono lbl" style="margin-bottom:28px;color:#15120F">02 — Cara kami bekerja</p>
+<p class="stm"><sc-for list="{{stm}}" as="s" hint-placeholder-count="20"><span class="w">{{s.t}}</span></sc-for></p>
+</div>
+</section>
+
+<!-- PROSES -->
+<section class="sec" id="proses">
+<div class="wrap">
+<div class="sec-head">
+<p class="mono lbl">03 — Proses</p>
+<h2 class="h2">Dari file ke tangan Anda dalam empat langkah.</h2>
+</div>
+<div class="steps">
+<div class="step"><div class="big" aria-hidden="true">1</div><h3>Kirim ide</h3><p>Kirim file siap cetak atau sekadar sketsa. Tim kami bantu merapikannya.</p></div>
+<div class="step"><div class="big" aria-hidden="true">2</div><h3>Proof &amp; konfirmasi</h3><p>Anda memeriksa proof dan spesifikasi sebelum produksi dimulai.</p></div>
+<div class="step"><div class="big" aria-hidden="true">3</div><h3>Produksi</h3><p>Cetak, potong, jilid, dan finishing dikerjakan dengan kontrol kualitas.</p></div>
+<div class="step"><div class="big" aria-hidden="true">4</div><h3>Pengiriman</h3><p>Ambil langsung di tempat atau kami kirim sampai ke tangan Anda.</p></div>
+</div>
+</div>
+</section>
+
+<!-- SHOWCASE -->
+<section class="show">
+<div class="show-in">
+<div class="sweep-w" aria-hidden="true"><div class="sweep">KARYA KARYA</div></div>
+<div class="px dot" style="left:-4%;top:6%;width:26%;aspect-ratio:1;background:#FF2E7E;opacity:.9;--py:120px" aria-hidden="true"></div>
+<div class="px dot" style="right:2%;bottom:4%;width:22%;aspect-ratio:1;background:#1BC0E8;opacity:.9;--py:90px;mix-blend-mode:screen" aria-hidden="true"></div>
+<div class="px" style="left:4%;top:44%;width:19%;min-width:110px;z-index:3;--py:130px;--r0:-9deg" aria-hidden="true"><svg class="fl" viewBox="0 0 200 280"><use href="#sym-poster"></use></svg></div>
+<div class="px" style="right:4%;top:6%;width:22%;min-width:120px;z-index:3;--py:170px;--r0:8deg" aria-hidden="true"><svg class="fl" style="animation-delay:-3s" viewBox="0 0 240 240"><use href="#sym-kaos"></use></svg></div>
+<div class="px" style="left:34%;bottom:-70px;width:32%;min-width:150px;z-index:3;--py:60px" aria-hidden="true"><svg class="fl" style="animation-delay:-5s" viewBox="0 0 220 200"><use href="#sym-iso"></use></svg></div>
+<div class="show-t rv" style="display:flex">
+<p class="mono lbl">04 — Satu file, banyak wujud</p>
+<h2 class="h2">Layar Anda, wujud nyata kami.</h2>
+<p>Desain di layar baru separuh jalan. Kami mengubahnya menjadi benda yang bisa dipegang, dipajang, dan dibagikan.</p>
+<a class="btn s2" href="#kontak">Mulai proyek Anda</a>
+</div>
+</div>
+</section>
+
+<!-- KONTAK -->
+<section class="sec" id="kontak">
+<div class="wrap contact">
+<div class="c-left">
+<p class="mono lbl">05 — Kontak</p>
+<h2 class="h2">Siap cetak? Ceritakan idenya.</h2>
+<p class="lead">Isi formulir singkat di samping. Kami akan membalas dengan estimasi bahan, ukuran, dan waktu pengerjaan.</p>
+<div class="c-list">
+<div><span class="mono">WhatsApp</span><span>[NOMOR WHATSAPP]</span></div>
+<div><span class="mono">Email</span><span>[ALAMAT EMAIL]</span></div>
+<div><span class="mono">Workshop</span><span>[ALAMAT WORKSHOP]</span></div>
+<div><span class="mono">Jam layanan</span><span>[JAM OPERASIONAL]</span></div>
+</div>
+</div>
+
+<form class="frm" onSubmit="{{prevent}}">
+<div class="two">
+<div class="fld"><label for="f-nama">Nama</label><input id="f-nama" type="text" placeholder="Nama Anda" autocomplete="name"></div>
+<div class="fld"><label for="f-wa">WhatsApp</label><input id="f-wa" type="tel" placeholder="08xx xxxx xxxx" autocomplete="tel"></div>
+</div>
+<div class="fld">
+<label for="f-prod">Produk</label>
+<select id="f-prod">
+<option>Miniatur 3D</option>
+<option>Banner</option>
+<option>Brosur</option>
+<option>Buku</option>
+<option>Poster</option>
+<option>Kaos</option>
+<option>Merchandise</option>
+<option>Custom</option>
+</select>
+</div>
+<div class="fld"><label for="f-msg">Detail kebutuhan</label><textarea id="f-msg" placeholder="Ukuran, jumlah, bahan, tenggat waktu, atau ide Anda"></textarea></div>
+<button class="btn m" type="button" style="align-self:flex-start">Kirim permintaan <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></button>
+</form>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer class="foot">
+<div class="wrap">
+<p class="mono" style="color:rgba(243,238,228,.75)">Digital Printing &amp; Custom</p>
+<div class="foot-big" aria-hidden="true">Bhinakarya</div>
+<div class="foot-row">
+<span>© 2026 Bhinakarya. Seluruh hak cipta dilindungi.</span>
+<nav aria-label="Navigasi footer"><a href="#produk">Produk</a><a href="#proses">Proses</a><a href="#kontak">Kontak</a></nav>
+</div>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#C70F5A","options":["#C70F5A","#0B6F8C","#B45309"]},"$preview":{"width":1440,"height":5700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const split = (text, start, step) => {
+      let i = 0;
+      return text.split(' ').map((w) => ({
+        letters: w.split('').map((ch) => ({ ch, d: (start + (i++) * step).toFixed(2) + 's' })),
+      }));
+    };
+    const items = ['Miniatur 3D', 'Banner', 'Brosur', 'Buku', 'Poster', 'Kaos', 'Merchandise', 'Custom'];
+    const stmText = 'Setiap file punya peluang jadi benda yang bisa dipegang. Tugas kami memastikan warna, ukuran, dan detailnya tiba dengan utuh.';
+    return {
+      accent: this.props.accent ?? '#C70F5A',
+      l1: split('Cetak', 0.15, 0.05),
+      l3: split('jadi karya.', 0.6, 0.045),
+      mq: [...items, ...items].map((t) => ({ t })),
+      stm: stmText.split(' ').map((t) => ({ t })),
+      prevent: (e) => { if (e && e.preventDefault) e.preventDefault(); },
+    };
+  }
+}
+</script>
+</body>
+</html>
